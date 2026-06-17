@@ -1,0 +1,13 @@
+# Секреты: .env-файлы, ключи, файлы паролей
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.htpasswd
+site/.htpasswd
+
+# Системное
+.DS_Store
+__pycache__/
+*.pyc

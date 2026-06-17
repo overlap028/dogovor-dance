@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Договор × Overlap — рабочая модель</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+  :root{
+    --bg:#0e0e10;--panel:#16161a;--panel2:#1c1c22;--ink:#ececef;--mute:#9a9aa4;
+    --line:#2a2a32;--acc:#ff5a3c;--acc2:#ffd23c;--ok:#54d18c;--bad:#ff5a6e;--den:#5ac8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;line-height:1.55;
+    background-image:radial-gradient(circle at 10% 0%,rgba(255,90,60,.06),transparent 40%),radial-gradient(circle at 95% 4%,rgba(90,200,255,.05),transparent 36%);}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 100px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(14,14,16,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin-bottom:8px}
+  nav .inner{max-width:1080px;margin:0 auto;padding:14px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  nav .brand{font-family:'Unbounded';font-weight:700;font-size:13px;margin-right:auto;letter-spacing:-.01em}
+  nav a{font-family:'Manrope';font-weight:600;font-size:13px;color:var(--mute);text-decoration:none;padding:7px 14px;border-radius:9px;border:1px solid transparent;transition:.15s}
+  nav a:hover{color:var(--ink);border-color:var(--line)}
+
+  .hero{padding:48px 0 8px}
+  .kicker{font-family:'Unbounded';font-weight:600;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+  h1{font-family:'Unbounded';font-weight:800;font-size:clamp(30px,6vw,52px);line-height:1.02;letter-spacing:-.02em;margin-bottom:14px}
+  h1 em{font-style:normal;color:var(--acc)}
+  .lead{color:var(--mute);font-size:15px;max-width:640px;border-left:2px solid var(--acc);padding-left:16px}
+
+  .sech{font-family:'Unbounded';font-weight:700;font-size:clamp(20px,4vw,30px);letter-spacing:-.01em;margin:64px 0 6px;scroll-margin-top:80px;display:flex;align-items:baseline;gap:14px}
+  .sech .num{font-family:'Unbounded';font-size:14px;font-weight:800;color:var(--bg);background:var(--acc);width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .secsub{color:var(--mute);font-size:14px;margin:10px 0 24px;max-width:700px}
+
+  /* roles */
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:820px){.roles{grid-template-columns:1fr}}
+  .rolecard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;border-top:3px solid var(--line)}
+  .rolecard.den{border-top-color:var(--den)} .rolecard.ov{border-top-color:var(--acc)} .rolecard.vas{border-top-color:var(--acc2)}
+  .rolecard .who{font-family:'Unbounded';font-weight:700;font-size:18px;margin-bottom:2px}
+  .rolecard.den .who{color:var(--den)} .rolecard.ov .who{color:var(--acc)} .rolecard.vas .who{color:var(--acc2)}
+  .rolecard .sub{font-size:12px;color:var(--mute);margin-bottom:16px}
+  .rolecard ul{list-style:none}
+  .rolecard li{font-size:13px;color:#c5c5cc;padding:7px 0 7px 18px;position:relative;border-bottom:1px solid var(--line)}
+  .rolecard li:last-child{border-bottom:none}
+  .rolecard li::before{content:'';position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:var(--mute)}
+  .note{margin-top:22px;font-size:13px;color:var(--mute);background:var(--panel);border-left:2px solid var(--acc2);padding:14px 18px;border-radius:6px}
+  .note b{color:var(--ink)}
+
+  /* calculators */
+  .calcblock{margin-top:8px}
+  .ctitle{display:flex;align-items:center;gap:12px;margin:34px 0 14px}
+  .ctitle .dot{width:12px;height:12px;border-radius:50%}
+  .ctitle.den .dot{background:var(--den)} .ctitle.flow .dot{background:var(--acc)}
+  .ctitle h3{font-family:'Unbounded';font-weight:600;font-size:18px}
+  .ctitle .pill{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+
+  .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:16px}
+  @media(max-width:840px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card h4{font-family:'Unbounded';font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);margin-bottom:16px}
+  .field{margin-bottom:14px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mute);margin-bottom:7px}
+  .field label b{font-family:'Unbounded';font-weight:600;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:99px;background:var(--line);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--den);cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--den)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--den);cursor:pointer;border:3px solid var(--bg)}
+  .flowcalc input[type=range]::-webkit-slider-thumb{background:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  .flowcalc input[type=range]::-moz-range-thumb{background:var(--acc)}
+  .lineitem{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .lineitem .nm{flex:1;font-size:13px;color:#c5c5cc}
+  .lineitem input{font-family:'Manrope';font-weight:700;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;width:108px;text-align:right;font-variant-numeric:tabular-nums}
+  .lineitem input:focus{outline:none;border-color:var(--den)}
+  .subt{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-family:'Unbounded';font-weight:600;font-size:13px}
+  .subt span:last-child{color:var(--acc2);font-variant-numeric:tabular-nums}
+  .per{font-size:12px;color:var(--mute);margin-top:8px}
+
+  .out{background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .pnl{display:grid;grid-template-columns:1fr auto}
+  .pnl>div{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .pnl>div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .pnl .lbl{color:#c5c5cc}.pnl .neg{color:var(--bad)!important}
+  .pnl .big{color:var(--ink);font-weight:700;font-family:'Unbounded';font-size:14px}
+  .pnl .res{color:var(--ok);font-weight:800;font-family:'Unbounded';font-size:17px;border-bottom:none;padding-top:14px}
+  .pnl .res.loss{color:var(--bad)}
+  .splits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  @media(max-width:520px){.splits{grid-template-columns:1fr}}
+  .split{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .split .t{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+  .split .v{font-family:'Unbounded';font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+  .split.den{border-color:rgba(90,200,255,.35)}.split.den .v{color:var(--den)}
+  .split.ov .v{color:var(--acc)} .split.base{border-color:rgba(84,209,140,.35)}.split.base .v{color:var(--ok)}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .chip .t{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+  .chip .v{font-family:'Unbounded';font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+  .presets{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .presets button{font-family:'Manrope';font-weight:700;font-size:12px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer;transition:.15s}
+  .presets button:hover{border-color:var(--den)}
+
+  .bridge{display:flex;align-items:center;gap:16px;margin:30px 0;padding:18px 22px;background:linear-gradient(90deg,rgba(90,200,255,.08),rgba(255,90,60,.08));border:1px solid var(--line);border-radius:14px}
+  .bridge .ar{font-size:26px;color:var(--ok);font-weight:700}
+  .bridge .txt{font-size:13px;color:#c5c5cc}
+  .bridge .txt b{color:var(--ok);font-family:'Unbounded';font-weight:600}
+
+  /* marketing */
+  .mphase{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px}
+  .mphase .ph{font-family:'Unbounded';font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+  .mphase.p1 .ph{color:var(--den)} .mphase.p2 .ph{color:var(--acc2)} .mphase.p3 .ph{color:var(--ok)}
+  .mphase h3{font-family:'Unbounded';font-weight:600;font-size:19px;margin-bottom:6px}
+  .mphase .intro{font-size:13px;color:var(--mute);margin-bottom:18px;max-width:720px}
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .step .st{font-family:'Unbounded';font-weight:600;font-size:13px;margin-bottom:6px;color:var(--ink)}
+  .step p{font-size:13px;color:#c5c5cc}
+  .step p b{color:var(--ink)}
+  .contours{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+  @media(max-width:720px){.contours{grid-template-columns:1fr}}
+  .funnel{list-style:none}
+  .funnel li{position:relative;padding:10px 0 10px 28px;font-size:13px;color:#c5c5cc;border-bottom:1px solid var(--line)}
+  .funnel li:last-child{border-bottom:none}
+  .funnel li::before{content:'↓';position:absolute;left:5px;top:10px;color:var(--mute);font-weight:700}
+  .funnel li:first-child::before{content:'●';font-size:8px;top:14px}
+  .funnel li b{color:var(--ink)}
+
+  .timeline{display:flex;gap:0;flex-wrap:wrap;margin-top:8px}
+  .tstep{flex:1;min-width:140px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .tstep .w{font-family:'Unbounded';font-size:11px;color:var(--acc);font-weight:600}
+  .tstep .tt{font-weight:700;font-size:13px;margin:5px 0}
+  .tstep p{font-size:12px;color:var(--mute)}
+
+  .foot{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);color:var(--mute);font-size:12px;text-align:center}
+  .disc{font-size:11px;color:#6a6a72;margin-top:8px}
+</style>
+</head>
+<body>
+<nav><div class="inner">
+  <span class="brand">Договор × Overlap</span>
+  <a href="#roles">Роли</a>
+  <a href="#model">Модель</a>
+  <a href="#mkt">Маркетинг</a>
+</div></nav>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">рабочая модель к запуску</div>
+    <h1>От пилота Дениса<br><em>к потоку курсов</em></h1>
+    <div class="lead">Три части: кто за что отвечает, как считается экономика (от теста Дениса к системе — крути сам), и как продавать так, чтобы артисты приходили, а курсы не стухали после запуска.</div>
+  </div>
+
+  <!-- 1. РОЛИ -->
+  <div class="sech" id="roles"><span class="num">1</span>Роли</div>
+  <div class="secsub">Три стороны. Денис — лицо, бренд и поток артистов. Василиса — операционка. Overlap — продакшен-контур и автоматизация. Делёж прибыли — между Договором (Денис + Василиса + артист) и Overlap.</div>
+  <div class="roles">
+    <div class="rolecard den">
+      <div class="who">Денис / Договор</div>
+      <div class="sub">Лицо, бренд, креатив, рынок</div>
+      <ul>
+        <li>Арт- и креатив-дирекшн: дизайн, айдентика, палитра, тексты — не делегируется</li>
+        <li>Привлечение артистов, понимание рынка</li>
+        <li>Выпускающее решение по каждому продукту</li>
+        <li>Стрит-кредибилити как маркетинговый актив</li>
+      </ul>
+    </div>
+    <div class="rolecard vas">
+      <div class="who">Василиса</div>
+      <div class="sub">Операционка и данные</div>
+      <ul>
+        <li>Ведение всех проектов, таблицы, своды</li>
+        <li>Диалог с организаторами и артистами</li>
+        <li>Контроль обязательств и приходов</li>
+        <li>Совместно с Overlap — структура данных</li>
+      </ul>
+    </div>
+    <div class="rolecard ov">
+      <div class="who">Overlap</div>
+      <div class="sub">Продакшен-контур и система</div>
+      <ul>
+        <li>Лендинг, тг-бот, касса, интеграции, автоворонки</li>
+        <li>Переиспользуемый «цех» для каждого запуска</li>
+        <li>Креатив-продюсинг и упаковка продаж (с Денисом)</li>
+        <li>Линейное продюсирование съёмок на потоке</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>Линейный продюсер ≠ креативный.</b> На пилоте Дениса можно без сторонних продюсеров. Но в потоке съёмка и редактура — руками людей из индустрии, иначе выгорание. Линейный собирает процесс и приводит всех за ручку; креативный (Денис) держит художественное.</div>
+
+  <!-- 2. МОДЕЛЬ -->
+  <div class="sech" id="model"><span class="num">2</span>Бизнес-модель</div>
+  <div class="secsub">Пилот Дениса — аномально маржинальный тест (он сам — всё). Часть прибыли копит базу студии, которая запускает поток сторонних проектов. Обе крутилки живые — подставляй свои числа.</div>
+
+  <!-- DENIS CALC -->
+  <div class="calcblock">
+    <div class="ctitle den"><span class="dot"></span><h3>Пилот Дениса</h3><span class="pill">сам автор · артист · аудитория · получатель</span></div>
+    <div class="presets">
+      <button onclick="presetD(100)">Провал · 100</button>
+      <button onclick="presetD(300)">Цель · 300</button>
+      <button onclick="presetD(500)">Мечта · 500</button>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h4>Выручка и расходы</h4>
+        <div class="field"><label>Чек, ₽ <b id="d_vp">10 000</b></label><input type="range" id="d_price" min="3000" max="30000" step="1000" value="10000" oninput="calcD()"></div>
+        <div class="field"><label>Продажи <b id="d_vs">300</b></label><input type="range" id="d_sales" min="20" max="600" step="10" value="300" oninput="calcD()"></div>
+        <div class="lineitem"><span class="nm">Съёмка + монтаж (Макс)</span><input type="number" id="d_max" value="40000" step="5000" oninput="calcD()"></div>
+        <div class="lineitem"><span class="nm">Дизайн (Денис сам)</span><input type="number" id="d_des" value="0" step="5000" oninput="calcD()"></div>
+        <div class="lineitem"><span class="nm">Тех: хостинг, бот, домен</span><input type="number" id="d_tech" value="10000" step="5000" oninput="calcD()"></div>
+        <div class="field" style="margin-top:18px"><label>Тёплые продажи (от Дениса), % <b id="d_vwarm">30%</b></label><input type="range" id="d_warm" min="0" max="100" step="5" value="30" oninput="calcD()"><div class="per">Остальное — холодный платный трафик. Тёплые приходят почти бесплатно.</div></div>
+        <div class="field"><label>Конверсия холодных «лид→продажа», % <b id="d_vconv">7%</b></label><input type="range" id="d_conv" min="1" max="20" step="0.5" value="7" oninput="calcD()"></div>
+        <div class="field"><label>Стоимость лида (CPL), ₽ <b id="d_vcpl">150</b></label><input type="range" id="d_cpl" min="30" max="500" step="10" value="150" oninput="calcD()"><div class="per">Маркетинг-бюджет считается сам — как следствие воронки на холодную часть.</div></div>
+        <div class="field" style="margin-top:14px"><label>Эквайринг, % <b id="d_va">5%</b></label><input type="range" id="d_acq" min="2" max="10" step="0.5" value="5" oninput="calcD()"></div>
+        <div class="field"><label>АУСН, % с выручки <b id="d_vt">8%</b></label><input type="range" id="d_tax" min="0" max="15" step="1" value="8" oninput="calcD()"></div>
+        <div class="field"><label>Реинвест в базу студии, % <b id="d_vr">20%</b></label><input type="range" id="d_reinv" min="0" max="50" step="5" value="20" oninput="calcD()"></div>
+        <div class="field" style="margin-bottom:0"><label>Доля Overlap, % <b id="d_vsh">20%</b></label><input type="range" id="d_share" min="0" max="60" step="5" value="20" oninput="calcD()"></div>
+        <div class="per">Доля Overlap скромная: Денис приносит 4 актива из 5. Reinvest откладывается до делёжки — стартовый капитал студии.</div>
+      </div>
+      <div class="out">
+        <h4 style="color:var(--den)">P&amp;L пилота</h4>
+        <div class="pnl" id="d_pnl"></div>
+        <div class="splits">
+          <div class="split den"><div class="t">Денис</div><div class="v" id="d_den">—</div></div>
+          <div class="split ov"><div class="t">Overlap</div><div class="v" id="d_ov">—</div></div>
+          <div class="split base"><div class="t">База студии</div><div class="v" id="d_base">—</div></div>
+        </div>
+        <div class="chips">
+          <div class="chip"><div class="t">Маржинальность</div><div class="v" id="d_margin">—</div></div>
+          <div class="chip"><div class="t">База за 1 пилот</div><div class="v" id="d_basenote">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bridge">
+    <span class="ar">↓</span>
+    <span class="txt">Накопленная <b>база студии</b> из пилота Дениса (и следующих «своих» запусков — Соня Собе, Соня Мисник) — это стартовый капитал на команду и юрлицо. Дальше включается поток сторонних проектов.</span>
+  </div>
+
+  <!-- FLOW CALC -->
+  <div class="calcblock flowcalc">
+    <div class="ctitle flow"><span class="dot"></span><h3>Поток сторонних проектов</h3><span class="pill">студия делает всё · артист даёт контент</span></div>
+    <div class="grid">
+      <div class="card">
+        <h4>Один проект — себестоимость</h4>
+        <div class="field"><label>Чек, ₽ <b id="f_vp">10 000</b></label><input type="range" id="f_price" min="3000" max="40000" step="1000" value="10000" oninput="calcF()"></div>
+        <div class="field"><label>Продажи на проект <b id="f_vs">100</b></label><input type="range" id="f_sales" min="20" max="400" step="10" value="100" oninput="calcF()"></div>
+        <div class="lineitem"><span class="nm">Оператор (4 смены)</span><input type="number" id="f_op" value="60000" step="5000" oninput="calcF()"></div>
+        <div class="lineitem"><span class="nm">Аренда оборудования</span><input type="number" id="f_eq" value="20000" step="5000" oninput="calcF()"></div>
+        <div class="lineitem"><span class="nm">Линейный продюсер</span><input type="number" id="f_pr" value="40000" step="5000" oninput="calcF()"></div>
+        <div class="lineitem"><span class="nm">Редактор + монтаж</span><input type="number" id="f_ed" value="60000" step="5000" oninput="calcF()"></div>
+        <div class="lineitem"><span class="nm">Разработка: лендинг + бот</span><input type="number" id="f_dev" value="40000" step="5000" oninput="calcF()"></div>
+        <div class="field" style="margin-top:14px"><label>Тёплые продажи (база артиста), % <b id="f_vwarm">30%</b></label><input type="range" id="f_warm" min="0" max="100" step="5" value="30" oninput="calcF()"><div class="per">Остальное — холодный платный трафик. Маркетинг считается из воронки.</div></div>
+        <div class="field"><label>Конверсия холодных «лид→продажа», % <b id="f_vconv">7%</b></label><input type="range" id="f_conv" min="1" max="20" step="0.5" value="7" oninput="calcF()"></div>
+        <div class="field"><label>Стоимость лида (CPL), ₽ <b id="f_vcpl">150</b></label><input type="range" id="f_cpl" min="30" max="500" step="10" value="150" oninput="calcF()"></div>
+        <div class="field" style="margin-bottom:0"><label>Эквайринг, % <b id="f_va">5%</b></label><input type="range" id="f_acq" min="2" max="10" step="0.5" value="5" oninput="calcF()"></div>
+
+        <h4 style="margin-top:24px">Масштаб и студия</h4>
+        <div class="field"><label>Проектов в месяц <b id="f_vn">10</b></label><input type="range" id="f_n" min="1" max="15" step="1" value="10" oninput="calcF()"></div>
+        <div class="lineitem"><span class="nm">Админслой / мес (команда+юрлицо)</span><input type="number" id="f_admin" value="490000" step="10000" oninput="calcF()"></div>
+        <div class="field" style="margin-top:14px"><label>Налог с прибыли, % <b id="f_vt">15%</b></label><input type="range" id="f_tax" min="0" max="25" step="1" value="15" oninput="calcF()"></div>
+        <div class="field"><label>Доля автора (лицо курса), % <b id="f_vauth">65%</b></label><input type="range" id="f_author" min="0" max="90" step="5" value="65" oninput="calcF()"><div class="per">Сначала автору — его доля от прибыли. Остаток делят Договор и Overlap.</div></div>
+        <div class="field" style="margin-bottom:0"><label>Доля Overlap (из остатка), % <b id="f_vsh">50%</b></label><input type="range" id="f_share" min="0" max="100" step="5" value="50" oninput="calcF()"></div>
+        <div class="per">На потоке оборот &gt;60 млн/год — АУСН не подойдёт, налог считаем с прибыли (УСН/НДС, уточнить с бухгалтером).</div>
+      </div>
+      <div class="out">
+        <h4 style="color:var(--acc)">P&amp;L студии / мес</h4>
+        <div class="pnl" id="f_pnl"></div>
+        <div class="splits">
+          <div class="split base"><div class="t">Автор (лицо курса)</div><div class="v" id="f_auth">—</div></div>
+          <div class="split ov"><div class="t">Overlap</div><div class="v" id="f_ov">—</div></div>
+          <div class="split den"><div class="t">Договор</div><div class="v" id="f_dn">—</div></div>
+        </div>
+        <div class="chips">
+          <div class="chip"><div class="t">Маржа 1 проекта</div><div class="v" id="f_pm">—</div></div>
+          <div class="chip"><div class="t">Безубыток админслоя</div><div class="v" id="f_be">—</div></div>
+        </div>
+        <div class="note" id="f_verdict" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>Каталог сверху.</b> Эти калькуляторы считают только запуски. Каждый снятый курс остаётся в каталоге и продаётся месяцами через автоворонку почти со 100% маржой — это отдельный вечнозелёный доход, который копится поверх потока (см. маркетинг ниже).</div>
+
+  <!-- 3. МАРКЕТИНГ -->
+  <div class="sech" id="mkt"><span class="num">3</span>Маркетинг-план</div>
+  <div class="secsub">Ядро — Telegram: 1 млрд+ пользователей, оплата прямо в мессенджере, лидер РФ по инфобизнесу. Это и есть бот-контур Overlap. Сначала отлаживаем на Денисе, потом разворачиваем на весь проект.</div>
+
+  <!-- PHASE 1 -->
+  <div class="mphase p1">
+    <div class="ph">Этап 1 · пилот</div>
+    <h3>Маркетинг Дениса</h3>
+    <div class="intro">Цель — проверить гипотезу продаж максимально маржинально, на прогретой базе, почти без рекламного бюджета. Аудитория 60/40: педагоги и танцоры. Уже валидировано: 11 и 18 продаж с трёх сторис.</div>
+    <div class="steps">
+      <div class="step"><div class="st">1. Прогрев на своей базе</div><p>Серия storytelling-постов и сторис: экспертиза, кейсы учеников, «зачем методика, а не интуиция». <b>Без «я словил инсайд»</b> — в голосе Дениса, на стрит-кредибилити.</p></div>
+      <div class="step"><div class="st">2. Лид-магнит</div><p>Бесплатный открытый урок или разбор → вход в бот. Бот собирает аудиторию и греет до старта продаж.</p></div>
+      <div class="step"><div class="st">3. Продажа в Telegram</div><p>Лендинг + оплата прямо в боте (касса в мессенджере = меньше потерь на переходах). Окно продаж с дедлайном — честная срочность, не манипуляция.</p></div>
+      <div class="step"><div class="st">4. Два чека под два сегмента</div><p>Педагогам — методика дороже (12–18к, отбивают через свою работу). Танцорам-любителям — 7–10к. Один продукт, разная подача.</p></div>
+    </div>
+    <div class="note" style="border-left-color:var(--den)"><b>Трезво про 300.</b> На чистой органике Денис реалистично соберёт 100–150. Для 300 нужен платный трафик — и тогда маржа падает (подвигай «маркетинг» в калькуляторе). Решение: либо принять реальную планку, либо заложить рекламу через посевы.</div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="mphase p2">
+    <div class="ph">Этап 2 · масштаб трафика</div>
+    <h3>Когда органики не хватает</h3>
+    <div class="intro">Самый маржинальный платный трафик для танцевальной ниши — не широкий таргет, а точечные каналы с уже целевой аудиторией.</div>
+    <div class="steps">
+      <div class="step"><div class="st">Посевы в Telegram-каналах</div><p>Профильные танцевальные каналы и блогеры. Дешевле и точнее холодного таргета — аудитория уже «в теме».</p></div>
+      <div class="step"><div class="st">Бартер-коллаборации</div><p>Взаимный прогрев баз между артистами обоймы «Договора». Нулевой денежный расход, чистый охват.</p></div>
+      <div class="step"><div class="st">Telegram Ads / ВК</div><p>На холодную аудиторию. Дороже — подключать только когда воронка отлажена на тёплых.</p></div>
+      <div class="step"><div class="st">Реферальная петля</div><p>Ученик приводит ученика за бонус. В танцевальной тусовке сарафан работает сильнее рекламы.</p></div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="mphase p3">
+    <div class="ph">Этап 3 · система</div>
+    <h3>Маркетинг всего проекта — два контура</h3>
+    <div class="intro">Чтобы артисты приходили сами, а курсы не умирали после запуска. Это разворот разовых запусков в постоянный механизм.</div>
+    <div class="contours">
+      <div class="card" style="border-top:3px solid var(--acc2)">
+        <div class="ctitle" style="margin-top:0"><h3 style="font-size:15px;color:var(--acc2)">Контур A · приток артистов (B2B)</h3></div>
+        <div class="per" style="margin-top:0;margin-bottom:14px">Чтобы танцоры делали курсы «через вас»</div>
+        <ul class="funnel">
+          <li><b>Контент агентства:</b> как превратить экспертизу в курс и доход</li>
+          <li>Кейс Дениса с реальными цифрами — главный лид-магнит для артистов</li>
+          <li>Артист видит доказательство и заходит в обойму (до 10 человек)</li>
+          <li><b>Запуск под ключ</b> — Overlap снимает с него весь головняк</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:3px solid var(--ok)">
+        <div class="ctitle" style="margin-top:0"><h3 style="font-size:15px;color:var(--ok)">Контур B · вечнозелёные продажи (B2C)</h3></div>
+        <div class="per" style="margin-top:0;margin-bottom:14px">Чтобы курс не стухал после запуска</div>
+        <ul class="funnel">
+          <li><b>Запуск:</b> пик продаж на прогретой базе артиста</li>
+          <li>Курс уезжает в <b>каталог / подписку</b> (модель DanceHelp)</li>
+          <li>Автоворонка в боте продаёт месяцами без новых съёмок</li>
+          <li><b>Длинный хвост:</b> маржа почти 100%, контент уже снят</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="border-left-color:var(--ok);margin-top:16px"><b>Почему это и есть бизнес.</b> Разовый запуск — это пик и спад. Каталог из 10+ курсов превращает спады в стабильный фон: подписка/витрина генерит выручку между запусками и кормит студию. Кейс Дениса запускает контур A, контур A наполняет каталог, каталог даёт контур B.</div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="ctitle" style="margin-top:34px"><h3 style="font-size:16px">Последовательность</h3></div>
+  <div class="timeline">
+    <div class="tstep"><div class="w">Сейчас</div><div class="tt">Пилот Дениса</div><p>Съёмка с Максом, бот-воронка, продажа на органике. Тест гипотезы.</p></div>
+    <div class="tstep"><div class="w">+1–2 мес</div><div class="tt">Соня Собе, Соня Мисник</div><p>Ещё 2 «своих» запуска. Обкатка контура, накопление базы студии.</p></div>
+    <div class="tstep"><div class="w">+3–4 мес</div><div class="tt">Каталог + внешние артисты</div><p>Первые курсы в витрину. Контент агентства притягивает новых авторов.</p></div>
+    <div class="tstep"><div class="w">+6 мес</div><div class="tt">Поток + подписка</div><p>Команда на потоке, вечнозелёный каталог как стабильный доход.</p></div>
+  </div>
+
+  <div class="foot">
+    Договор × Overlap · единый рабочий документ · v1.0
+    <div class="disc">Цифры — модельные допущения на основе разговора и рыночных ориентиров (июнь 2026). Налоговый режим и состав команды на масштабе требуют подтверждения с бухгалтером.</div>
+  </div>
+</div>
+
+<script>
+  function g(id){return document.getElementById(id);}
+  function fmt(n){return Math.round(n).toLocaleString('ru-RU')+' ₽';}
+  function fmtS(n){if(Math.abs(n)>=1e6)return (n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:2})+' млн';return Math.round(n).toLocaleString('ru-RU')+' ₽';}
+
+  /* ---- DENIS ---- */
+  function calcD(){
+    const price=+g('d_price').value,sales=+g('d_sales').value,acqV=+g('d_acq').value/100;
+    const cMax=+g('d_max').value,cDes=+g('d_des').value,cTech=+g('d_tech').value;
+    const warmV=+g('d_warm').value/100,convV=+g('d_conv').value/100,cpl=+g('d_cpl').value;
+    const taxV=+g('d_tax').value/100,reinvV=+g('d_reinv').value/100,shareV=+g('d_share').value/100;
+    g('d_vp').textContent=price.toLocaleString('ru-RU');g('d_vs').textContent=sales;
+    g('d_va').textContent=(acqV*100)+'%';g('d_vt').textContent=(taxV*100)+'%';
+    g('d_vr').textContent=(reinvV*100)+'%';g('d_vsh').textContent=(shareV*100)+'%';
+    g('d_vwarm').textContent=(warmV*100)+'%';g('d_vconv').textContent=(convV*100)+'%';g('d_vcpl').textContent=cpl;
+    // воронка: тёплые ~бесплатно, холодные требуют трафика
+    const coldSales=sales*(1-warmV), warmSales=sales*warmV;
+    const coldLeads=convV>0?coldSales/convV:0;
+    const cMkt=coldLeads*cpl;            // маркетинг = следствие воронки
+    const rev=price*sales,acqCost=rev*acqV,direct=cMax+cDes+cTech+cMkt;
+    const taxCost=rev*taxV,net=rev-direct-acqCost-taxCost;
+    const reinvest=net>0?net*reinvV:0,dist=net-reinvest;
+    const ov=dist>0?dist*shareV:0,den=dist-ov,marginPct=rev>0?net/rev*100:0;
+    g('d_pnl').innerHTML=`
+      <div class="lbl big">Выручка (${sales}×${price.toLocaleString('ru-RU')})</div><div class="big">${fmt(rev)}</div>
+      <div class="lbl" style="font-size:12px;color:var(--mute)">${Math.round(warmSales)} тёплых · ${Math.round(coldSales)} холодных (${Math.round(coldLeads).toLocaleString('ru-RU')} лидов)</div><div></div>
+      <div class="lbl">− Производство (Макс+тех)</div><div class="neg">−${fmt(cMax+cDes+cTech)}</div>
+      <div class="lbl">− Маркетинг (воронка)</div><div class="neg">−${fmt(cMkt)}</div>
+      <div class="lbl">− Эквайринг ${(acqV*100)}%</div><div class="neg">−${fmt(acqCost)}</div>
+      <div class="lbl">− АУСН ${(taxV*100)}%</div><div class="neg">−${fmt(taxCost)}</div>
+      <div class="res ${net<0?'loss':''}">${net<0?'Убыток':'Чистая прибыль'}</div><div class="res ${net<0?'loss':''}">${fmt(net)}</div>`;
+    g('d_den').textContent=fmtS(den);g('d_ov').textContent=fmtS(ov);g('d_base').textContent=fmtS(reinvest);
+    g('d_margin').textContent=marginPct.toFixed(0)+'%';
+    g('d_margin').style.color=marginPct<0?'var(--bad)':(marginPct<40?'var(--acc2)':'var(--ok)');
+    g('d_basenote').textContent=fmtS(reinvest);
+  }
+  function presetD(s){g('d_sales').value=s;calcD();}
+
+  /* ---- FLOW ---- */
+  function calcF(){
+    const price=+g('f_price').value,sales=+g('f_sales').value,acqV=+g('f_acq').value/100;
+    const prod=+g('f_op').value+ +g('f_eq').value+ +g('f_pr').value+ +g('f_ed').value+ +g('f_dev').value;
+    const warmV=+g('f_warm').value/100,convV=+g('f_conv').value/100,cpl=+g('f_cpl').value;
+    const N=+g('f_n').value,admin=+g('f_admin').value;
+    const taxV=+g('f_tax').value/100,authV=+g('f_author').value/100,shareV=+g('f_share').value/100;
+    g('f_vp').textContent=price.toLocaleString('ru-RU');g('f_vs').textContent=sales;
+    g('f_va').textContent=(acqV*100)+'%';g('f_vn').textContent=N;
+    g('f_vt').textContent=(taxV*100)+'%';g('f_vsh').textContent=(shareV*100)+'%';
+    g('f_vwarm').textContent=(warmV*100)+'%';g('f_vconv').textContent=(convV*100)+'%';g('f_vcpl').textContent=cpl;
+    g('f_vauth').textContent=(authV*100)+'%';
+    // воронка на уровне проекта: маркетинг = следствие холодной части
+    const coldSales=sales*(1-warmV);
+    const coldLeads=convV>0?coldSales/convV:0;
+    const mkt=coldLeads*cpl;
+    const rev=price*sales,acqCost=rev*acqV,projMargin=rev-prod-mkt-acqCost;
+    const gross=projMargin*N,preTax=gross-admin;
+    const taxCost=preTax>0?preTax*taxV:0,profit=preTax-taxCost;
+    // пирамида: сначала автору, потом остаток делят Договор и Overlap
+    const author=profit>0?profit*authV:0;
+    const remainder=profit-author;
+    const ov=remainder>0?remainder*shareV:0,dn=remainder-ov;
+    const be=projMargin>0?admin/projMargin:Infinity;
+    const drr=rev>0?mkt/rev*100:0;
+    g('f_pnl').innerHTML=`
+      <div class="lbl big">Сумма марж (${N}×${fmtS(projMargin)})</div><div class="big">${fmt(gross)}</div>
+      <div class="lbl" style="font-size:12px;color:var(--mute)">маркетинг/проект ${fmtS(mkt)} · ДРР ${drr.toFixed(0)}%</div><div></div>
+      <div class="lbl">− Админслой</div><div class="neg">−${fmt(admin)}</div>
+      <div class="lbl">− Налог ${(taxV*100)}%</div><div class="neg">−${fmt(taxCost)}</div>
+      <div class="res ${profit<0?'loss':''}">${profit<0?'Убыток / мес':'Прибыль / мес'}</div><div class="res ${profit<0?'loss':''}">${fmt(profit)}</div>
+      <div class="lbl" style="font-size:12px;color:var(--base,#54d18c)">− Автору ${(authV*100)}%</div><div style="font-size:13px;font-weight:600">−${fmt(author)}</div>
+      <div class="lbl big">Остаток к делёжке</div><div class="big">${fmt(remainder)}</div>`;
+    g('f_auth').textContent=fmtS(author);
+    g('f_ov').textContent=fmtS(ov);g('f_dn').textContent=fmtS(dn);
+    g('f_pm').textContent=fmtS(projMargin);
+    g('f_be').textContent=isFinite(be)?be.toFixed(1)+' проекта':'∞';
+    const v=g('f_verdict');
+    if(projMargin<0)v.innerHTML=`<b style="color:var(--bad)">Проект убыточен.</b> Маркетинг из воронки дороже маржи — чинить конверсию/CPL до масштаба.`;
+    else if(profit<0)v.innerHTML=`<b style="color:var(--bad)">Минус по месяцу.</b> ${N} проект(ов) не покрывают админслой — нужно ${Math.ceil(be)}+.`;
+    else v.innerHTML=`<b style="color:var(--ok)">В плюсе.</b> Автор забирает ${(authV*100)}% прибыли, вам двоим — остаток. Следи за ДРР: ${drr.toFixed(0)}% (норма до ~30%).`;
+  }
+
+  calcD();calcF();
+</script>
+</body>
+</html>
